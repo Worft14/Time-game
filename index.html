@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego de Tiempo</title>
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#eee;
+  font-family:sans-serif;
+}
+.card{
+  background:#111;
+  color:#fff;
+  padding:30px;
+  border-radius:25px;
+  text-align:center;
+  width:300px;
+}
+.timer{
+  font-size:40px;
+  margin-bottom:15px;
+}
+button{
+  margin-top:15px;
+  padding:10px 20px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+}
+.overlay{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(255,255,255,0.9);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  font-size:40px;
+}
+.fade{
+  animation:fade 0.5s forwards;
+}
+@keyframes fade{
+  to{opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="timer" id="timer">00:00:000</div>
+  <div id="target"></div>
+  <button id="btn">Iniciar</button>
+</div>
+
+<div class="overlay" id="overlay" style="display:none;">
+  <div>Cierra los ojos</div>
+  <div id="count">3</div>
+</div>
+
+<script>
+let ms=0, interval;
+let running=false;
+let target=Math.floor(Math.random()*20)+5;
+
+const timer=document.getElementById("timer");
+const btn=document.getElementById("btn");
+const targetText=document.getElementById("target");
+const overlay=document.getElementById("overlay");
+const count=document.getElementById("count");
+
+targetText.innerText="Pausarlo en el segundo ("+target+")";
+
+function format(){
+  let m=Math.floor(ms/60000);
+  let s=Math.floor((ms%60000)/1000);
+  let mil=ms%1000;
+  return String(m).padStart(2,'0')+":"+String(s).padStart(2,'0')+":"+String(mil).padStart(3,'0');
+}
+
+btn.onclick=()=>{
+  if(btn.innerText==="Iniciar"){
+    overlay.style.display="flex";
+    let c=3;
+    count.innerText=c;
+
+    let countdown=setInterval(()=>{
+      c--;
+      count.innerText=c;
+      if(c===0){
+        clearInterval(countdown);
+        overlay.classList.add("fade");
+        setTimeout(()=>{
+          overlay.style.display="none";
+          overlay.classList.remove("fade");
+          start();
+        },500);
+      }
+    },1000);
+
+    btn.innerText="Pausar";
+  }
+  else if(btn.innerText==="Pausar"){
+    clearInterval(interval);
+    running=false;
+    let sec=Math.floor(ms/1000);
+    if(sec===target){
+      btn.innerText="Pasar al siguiente nivel";
+    }else{
+      btn.innerText="Reintentar";
+    }
+  }
+  else{
+    location.reload();
+  }
+}
+
+function start(){
+  running=true;
+  interval=setInterval(()=>{
+    ms+=10;
+    timer.innerText=format();
+  },10);
+}
+</script>
+
+</body>
+</html>
